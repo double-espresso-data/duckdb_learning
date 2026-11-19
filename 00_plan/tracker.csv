@@ -1,0 +1,6 @@
+week,theme,dataset,notebook_1_status,notebook_2_status,blog_draft_status,cover_svg_status,published_url
+1,Core Architecture & Direct Querying,NYC Yellow Taxi (Jan 2024 Parquet),Ready,Ready,Drafted,Pending,
+2,Zero-Copy Interop & Out-of-Core,Synthetic 10M + US Accidents,Ready,Ready,Drafted,Pending,
+3,Modern SQL & Semi-Structured Data,Brazilian E-Commerce (Olist),Ready,Ready,Drafted,Pending,
+4,The Single-Node Lakehouse,Partitioned Parquet & Delta Table,Ready,Ready,Drafted,Pending,
+5,Analytics Engineering & Production,Olist Full Relational Pipeline,Ready,Ready,Drafted,Pending,

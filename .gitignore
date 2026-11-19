@@ -1,0 +1,58 @@
+# --- Data and local lake (never commit large raw files) ---
+data/**
+!data/
+!data/*/
+!data/**/.gitkeep
+*.csv
+*.parquet
+*.feather
+*.arrow
+*.zip
+*.gz
+!00_plan/tracker.csv
+!00_plan/covers.json
+
+# --- Databases (DuckDB, SQLite) & Temporary Storage ---
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+*.wal
+*.tmp/
+*.temp/
+
+# --- Delta Lake internals (if created locally) ---
+_delta_log/
+
+# --- Python / uv ---
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- Jupyter Checkpoints ---
+.ipynb_checkpoints/
+
+# --- Editors / OS ---
+.vscode/*
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Secrets ---
+.env
+*.env
+
+# --- Agent & Tool directories ---
+.gemini/
+.antigravity/
+.claude/
