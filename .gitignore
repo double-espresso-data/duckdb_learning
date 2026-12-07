@@ -56,3 +56,6 @@ desktop.ini
 .gemini/
 .antigravity/
 .claude/
+
+# --- Local backups (originals are in git history, commit b7d65e1) ---
+**/_backup_before_fixes/

@@ -13,6 +13,9 @@
 ## 📓 Notebooks in this Folder
 - `01_in_memory_vs_persistent_db.ipynb`: Connecting, DDL, views, persistence, tables vs views.
 - `02_querying_raw_files.ipynb`: `read_csv_auto`, `read_parquet`, globs, schema detection, speed benchmarks.
+- `dev_02_querying_raw_files.ipynb`: your working copy of 02 (fixes marked 🔧).
+- `03_week1_syntax_step_by_step.ipynb`: **start here if the syntax feels heavy** — every SQL feature explained slowly, next to its pandas / Polars equivalent, with small exercises.
+- `_backup_before_fixes/`: your notebooks exactly as they were before the review fixes.
 
 ## ✍️ Weekly Deliverable
 Fill out `blog_draft_week_01.md` with your benchmarks and publish it as Part 1 of your DuckDB journey!

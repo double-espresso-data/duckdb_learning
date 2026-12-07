@@ -1,6 +1,10 @@
-week,theme,dataset,notebook_1_status,notebook_2_status,blog_draft_status,cover_svg_status,published_url
-1,Core Architecture & Direct Querying,NYC Yellow Taxi (Jan 2024 Parquet),Ready,Ready,Drafted,Pending,
-2,Zero-Copy Interop & Out-of-Core,Synthetic 10M + US Accidents,Ready,Ready,Drafted,Pending,
-3,Modern SQL & Semi-Structured Data,Brazilian E-Commerce (Olist),Ready,Ready,Drafted,Pending,
-4,The Single-Node Lakehouse,Partitioned Parquet & Delta Table,Ready,Ready,Drafted,Pending,
-5,Analytics Engineering & Production,Olist Full Relational Pipeline,Ready,Ready,Drafted,Pending,
+module,topic,dataset,learn_status,notebook,findings_note,post_status,publish_date,medium_url,notes
+00,Engine basics & data audit,yellow 2026-01/02,"A done (week_01/01), B not started",notebooks/00_engine_and_audit.ipynb,,not started,,,"Part A fixes in week_01: re-run 🔧 cells; Part B targets = Spark 00 numbers"
+01,Core transforms,yellow 2026-01/02,not started,notebooks/01_core_transforms.ipynb,,not started,,,
+02,Aggregations & windows,yellow 2026-01/02,not started,notebooks/02_aggregations_windows.ipynb,,not started,,,
+03,Joins & set operations,yellow 2026 + zones + yellow 2024-01,not started,notebooks/03_joins_and_sets.ipynb,,not started,,,"download Taxi Zone Lookup CSV first"
+04,Files in & out (CSV/JSON/nested/hive/COPY),yellow + generated JSON,not started,notebooks/04_files_in_and_out.ipynb,,not started,,,
+05,Interop / memory / out-of-core,HVFHV 1-2 months,not started,notebooks/05_interop_memory_out_of_core.ipynb,,not started,,,"download HVFHV month(s)"
+06,Scale & engines (local + Fabric),yellow + HVFHV,not started,notebooks/06_scale_and_engines.ipynb,,not started,,,"pairs with Spark lab 06"
+07,Capstone: Fabric Python-kernel pipeline,yellow monthly,not started,notebooks/07_capstone_pipeline.ipynb,,not started,,,"pairs with Spark lab 07"
+week1-blog,Week 1 post (pre-plan draft),yellow 2024-01,n/a,,,"draft, numbers corrected, TODOs open",,,"publish only after module 00 review"

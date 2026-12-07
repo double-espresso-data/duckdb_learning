@@ -34,45 +34,48 @@ con.sql("""
 """).show()
 ```
 
-DuckDB's execution engine reads data in vectorized **morsels** (streams of 2,048 tuples) that fit snugly inside CPU L1/L2 caches.
+DuckDB's execution engine processes data in **vectors** of 2,048 values that fit inside CPU caches, and spreads the work across threads in larger **morsels** (chunks of rows) — so every core stays busy.
 
 ---
 
 ## How it works
 1. **Columnar Engine**: Reads only the columns requested (`VendorID`, `trip_distance`, `total_amount`), skipping all other 16 columns in the Parquet file.
-2. **Instant Profiling with `SUMMARIZE`**: Running `SUMMARIZE FROM 'file.parquet'` profiles counts, min, max, null percentages, and approximate unique values across 3 million records in ~0.5 seconds in pure parallel C++.
+2. **Instant Profiling with `SUMMARIZE`**: Running `SUMMARIZE FROM 'file.parquet'` profiles counts, min, max, null percentages, and approximate unique values across 3 million records in about 3 seconds (2.91 s measured) — with no load step.
 3. **Friendly SQL Ergonomics**: `FROM`-first syntax, `SELECT * EXCLUDE(...)`, `SELECT * REPLACE(...)`, and `GROUP BY ALL` eliminate repetitive SQL boilerplate.
 
 ---
 
 ## Measured: Benchmarks on 2.96M Real Taxi Records
-| Metric | Pandas (`pd.read_parquet`) | DuckDB Direct SQL (`FROM 'file.parquet'`) |
+| Metric | Pandas (`pd.read_parquet` + `groupby`) | DuckDB Direct SQL (`FROM 'file.parquet'`) |
 |---|---|---|
-| Ingestion & Query Time | ~4.2s | **~0.38s (11x faster)** |
-| Peak Memory Usage | ~320 MB | **~35 MB (9x less memory)** |
-| Code Boilerplate | 6 lines of filtering & grouping | **1 concise SQL statement** |
+| Read + group-by time (VendorID, count, avg distance) | 1.457 s | **0.036 s (~40x faster)** |
+| Bytes read, `SELECT *` vs 2 columns (`EXPLAIN ANALYZE`) | — | **50.0 MB vs 13.2 MB** |
 | Zero-Ingestion? | No (loads into memory first) | **Yes (streams from disk)** |
+
+<!-- TODO before publishing: (1) re-run the timing with several repeats (timeit) instead of a single run;
+     (2) memory comparison was never measured — measure it (e.g. tracemalloc / psutil) or leave it out. -->
 
 *Hardware: Windows Laptop, Python 3.13, DuckDB 2.0.0, PyArrow 26.0.*
 
 ---
 
 ## On Fabric / Spark
-In Microsoft Fabric, querying OneLake Delta Parquet tables in a PySpark notebook requires a 2–3 minute cluster spin-up time and consumes Fabric Capacity Units (CUs). 
+In Microsoft Fabric, a PySpark notebook needs a Spark session to start (anywhere from seconds on a starter pool to minutes on a custom pool) and consumes Fabric Capacity Units (CUs). <!-- TODO: verify start-up time on your own workspace --> 
 
 For sub-100GB datasets, running DuckDB in a lightweight single-node Python container or on your local machine against OneLake endpoints (`delta_scan('abfss://...')`) delivers sub-second results at zero cluster cost.
 
 ---
 
 ## Gotcha
-* **Relation vs. Fetchone in DuckDB 2.0+**: In DuckDB 2.0, `con.sql()` returns a lazy `DuckDBPyRelation`. Calling `.fetchone()` directly on a relation is deprecated; use `.fetchall()[0]` or `con.execute().fetchone()`.
-* **File Locking**: A persistent `.duckdb` file is locked to a single OS process in write mode (which is why the Quack protocol or separate read-only connections are used for multi-client access).
+* **`con.sql()` is lazy**: it returns a `DuckDBPyRelation` that only runs when consumed (`.show()`, `.df()`, `.pl()`, `.fetchall()`). Errors therefore surface at that point, not on the `con.sql()` line — use `con.execute()` inside `try/except`.
+* **`"\0"` in Python strings**: when aliasing `COLUMNS(...)` results as `"min_\0"`, use a raw string (`r"""..."""`) — otherwise Python turns `\0` into a NUL character and the columns silently collapse into one.
+* **File Locking**: A persistent `.duckdb` file is locked to a single OS process in write mode (multiple processes can still read it together with `read_only=True`). <!-- TODO: verify any claims about multi-writer protocols before adding them -->
 
 ---
 
 ## Argument card
 - **Claim:** Single-node analytical queries should stream directly from disk rather than loading raw files into in-memory DataFrames.
-- **Evidence:** DuckDB aggregates 2.96 million records in 0.38s using 35MB RAM, compared to Pandas taking 4.2s and 320MB RAM.
+- **Evidence:** DuckDB aggregated 2.96 million records in 0.036 s straight from the Parquet file, vs 1.457 s for Pandas read + groupby; selecting 2 columns instead of 19 cut bytes read from 50 MB to 13 MB.
 - **Strongest counter:** "What happens when data grows to 500GB? You'll eventually need a distributed Spark cluster anyway."
 - **When the claim stops being true:** When the dataset exceeds single-machine NVMe disk capacity or requires distributed multi-node shuffling across a cluster.
 
