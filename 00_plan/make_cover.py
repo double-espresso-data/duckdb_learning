@@ -90,7 +90,7 @@ def generate_cover_svg(week_num: int, config: dict) -> str:
 
     # Footer labels
     o.append(t(80, fy + 48, FOOTER_TAG, 18, 600, MUTED, family="JetBrains Mono, Consolas, monospace"))
-    o.append(t(W - 80, fy + 48, "github.com/double-espresso/duckdb-learning", 18, 500, MUTED, "end"))
+    o.append(t(W - 80, fy + 48, "github.com/double-espresso-data/duckdb_learning", 18, 500, MUTED, "end"))
 
     o.append("</svg>")
     return "".join(o)

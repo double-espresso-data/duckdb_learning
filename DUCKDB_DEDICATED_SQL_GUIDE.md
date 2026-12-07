@@ -42,10 +42,10 @@ SELECT COLUMNS('^(fare|trip)_.*')
 FROM 'nyc_taxi.parquet' 
 LIMIT 5;
 
--- Calculate MIN and MAX dynamically across ALL numeric columns in a single statement:
+-- Calculate MIN and MAX dynamically across all columns matching a regex, with dynamic aliases (\0 = matched column name):
 SELECT 
-    MIN(COLUMNS(*::DOUBLE)), 
-    MAX(COLUMNS(*::DOUBLE))
+    MIN(COLUMNS('(?i).*_amount$')) AS "min_\0", 
+    MAX(COLUMNS('(?i).*_amount$')) AS "max_\0"
 FROM 'nyc_taxi.parquet';
 ```
 

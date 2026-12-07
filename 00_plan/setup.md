@@ -72,3 +72,44 @@ con.execute("CREATE SECRET (TYPE AZURE, PROVIDER AZURE_CLI);")
 # Query OneLake Delta table without spinning up a Fabric Spark cluster:
 con.sql("SELECT * FROM delta_scan('abfss://workspace@onelake.dfs.fabric.microsoft.com/lakehouse.Lakehouse/Tables/my_table')").show()
 ```
+
+---
+
+## 4. Fast SQL Authoring Tools (Option A: `jupysql` + Option D: `harlequin`)
+
+### Install in `duckdb_learning/.venv`
+```powershell
+cd duckdb_learning
+uv add jupysql duckdb-engine harlequin
+```
+
+### Option A: `%%sql` Cells Inside Jupyter (`jupysql`)
+Load the extension at the top of a notebook:
+```python
+%load_ext sql
+%sql duckdb://
+# Or connect to a persistent file: %sql duckdb:///analytics.duckdb
+```
+Write highlighted SQL cells (and optionally save results into a Python variable with `<<`):
+```sql
+%%sql taxi_summary <<
+FROM '../data/raw/yellow_tripdata_2024_01.parquet'
+SELECT VendorID, COUNT(*) AS trips, ROUND(AVG(trip_distance), 2) AS avg_dist
+WHERE VendorID IS NOT NULL
+GROUP BY ALL;
+```
+
+### Option D: `harlequin` Terminal SQL IDE (Live Autocomplete)
+Launch inside Antigravity's integrated terminal (`duckdb_learning/`):
+```powershell
+# In-memory mode (best for querying raw Parquet/CSV files)
+uv run harlequin
+
+# Persistent database mode
+uv run harlequin analytics.duckdb
+
+# Read-only mode (avoids write lock conflicts)
+uv run harlequin -r analytics.duckdb
+```
+
+> **File Lock Gotcha:** DuckDB allows only **one** read-write connection per `.duckdb` file. Close `con.close()` in your notebook before opening the same `.duckdb` file for writing in `harlequin` or `%sql`.
