@@ -1,6 +1,6 @@
 # Week 01 — Why DuckDB Made Me Rethink Data Ingestion: In-Process SQL
 
-![Week 01 cover](../assets/week_01/cover.svg)
+![Week 01 cover](../../assets/week_01/cover.svg)
 
 *DuckDB for the Single-Node Data Engineer · Week 1: Core Architecture & Direct Querying*
 

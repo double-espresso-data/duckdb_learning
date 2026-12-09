@@ -1,4 +1,4 @@
-> ⚠️ **Superseded 2026-12-07 by [`../LEARNING-PLAN.md`](../LEARNING-PLAN.md)** (module-based plan aligned with the Spark lab). Kept for reference; the week folders are mapped to modules there.
+> ⚠️ **Superseded 2026-12-07** by the module plan (see `../README.md`). Kept for reference; the week folders are mapped to modules there.
 
 # 🦆 DuckDB Mastery: 5-Week Roadmap & Curriculum
 

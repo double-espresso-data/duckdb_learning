@@ -1,98 +1,133 @@
 {
   "0": {
-    "week": 0,
-    "phase": "Series Intro",
+    "phase": "Series intro",
     "title": [
-      "DuckDB for the Single-Node",
-      "Data Engineer: The Master Plan"
+      "DuckDB for the single-node",
+      "data engineer: the plan"
     ],
     "points": [
-      "From zero-ingestion to out-of-core streaming",
-      "Zero-copy Arrow interop with Polars & Pandas",
-      "Querying Delta Lake & OneLake before needing Spark",
-      "Every benchmark measured on real 3M+ datasets"
+      "8 modules: from querying files to a Fabric job",
+      "Polars first, then DuckDB, results checked equal",
+      "One idea per step, every number measured",
+      "Real data: 7M NYC taxi trips from 2026"
     ],
-    "chips_label": "CORE ENGINES",
-    "apis": ["DuckDB 2.0", "Polars", "PyArrow", "Delta Lake", "OneLake"]
+    "chips_label": "CORE IDEAS",
+    "apis": [
+      "in-process SQL",
+      "files as tables",
+      "Polars + Arrow",
+      "delta-rs handoff"
+    ]
   },
-  "1": {
-    "week": 1,
-    "phase": "Core Architecture",
-    "title": [
-      "Why DuckDB Made Me Rethink",
-      "Data Ingestion: In-Process SQL"
-    ],
-    "points": [
-      "Stop loading CSVs into RAM: query directly on disk",
-      "Vectorized morsel execution (2,048 tuples per chunk)",
-      "Instant statistical profiling on 3M rows in 0.5s",
-      "Dynamic projection & predicate pushdown"
-    ],
-    "chips_label": "KEY OPS",
-    "apis": ["read_parquet", "SUMMARIZE", "FROM-first", "EXCLUDE", "REPLACE"]
-  },
-  "2": {
-    "week": 2,
-    "phase": "Zero-Copy & Out-of-Core",
-    "title": [
-      "The Single-Node Superpower:",
-      "DuckDB + Polars + Arrow"
-    ],
-    "points": [
-      "Zero-copy memory sharing across Arrow buffers",
-      "Querying Polars DataFrames with DuckDB SQL",
-      "Larger-than-RAM processing via disk spilling",
-      "Preventing OOMs: SET max_memory and streaming"
-    ],
-    "chips_label": "INTEROP APIS",
-    "apis": [".pl()", "PyCapsule", "SET max_memory", "temp_directory", "spill-to-disk"]
-  },
-  "3": {
-    "week": 3,
-    "phase": "Modern SQL Masterclass",
-    "title": [
-      "SQL is Not Dead: 5 DuckDB Superpowers",
-      "That Make Data Munging Obsolete"
-    ],
-    "points": [
-      "Dynamic regex matching with COLUMNS('regex')",
-      "Direct window filtering with QUALIFY",
-      "Native PIVOT and UNPIVOT without CASE WHEN",
-      "STRUCT, LIST comprehensions & lambdas (x -> x)"
-    ],
-    "chips_label": "SYNTAX OPS",
-    "apis": ["COLUMNS(*)", "QUALIFY", "PIVOT", "STRUCT", "list_transform"]
-  },
-  "4": {
-    "week": 4,
-    "phase": "The Single-Node Lakehouse",
-    "title": [
-      "The Single-Node Lakehouse:",
-      "Parquet & Delta Lake with DuckDB"
-    ],
-    "points": [
-      "Hive-style partitioning & directory pruning",
-      "Reading Delta Lake ACID logs without Spark",
-      "Time-travel queries directly in C++",
-      "Querying Microsoft Fabric OneLake over the wire"
-    ],
-    "chips_label": "LAKEHOUSE APIS",
-    "apis": ["COPY PARTITION_BY", "delta_scan", "_delta_log", "httpfs", "OneLake"]
-  },
-  "5": {
-    "week": 5,
-    "phase": "Production Pipelines",
-    "title": [
-      "From Local Scripts to Production ELT:",
-      "dbt-duckdb and MotherDuck"
-    ],
-    "points": [
-      "Building Bronze/Silver/Gold layers locally",
-      "Running dbt tests and models with $0 compute",
-      "Profiling bottlenecks with EXPLAIN ANALYZE trees",
-      "Hybrid execution: Laptop data meets Cloud tables"
-    ],
-    "chips_label": "PIPELINE TOOLS",
-    "apis": ["dbt-duckdb", "MotherDuck", "EXPLAIN ANALYZE", "Star Schema"]
+  "_legacy_weeks": {
+    "1": {
+      "week": 1,
+      "phase": "Core Architecture",
+      "title": [
+        "Why DuckDB Made Me Rethink",
+        "Data Ingestion: In-Process SQL"
+      ],
+      "points": [
+        "Stop loading CSVs into RAM: query directly on disk",
+        "Vectorized morsel execution (2,048 tuples per chunk)",
+        "Instant statistical profiling on 3M rows in 0.5s",
+        "Dynamic projection & predicate pushdown"
+      ],
+      "chips_label": "KEY OPS",
+      "apis": [
+        "read_parquet",
+        "SUMMARIZE",
+        "FROM-first",
+        "EXCLUDE",
+        "REPLACE"
+      ]
+    },
+    "2": {
+      "week": 2,
+      "phase": "Zero-Copy & Out-of-Core",
+      "title": [
+        "The Single-Node Superpower:",
+        "DuckDB + Polars + Arrow"
+      ],
+      "points": [
+        "Zero-copy memory sharing across Arrow buffers",
+        "Querying Polars DataFrames with DuckDB SQL",
+        "Larger-than-RAM processing via disk spilling",
+        "Preventing OOMs: SET max_memory and streaming"
+      ],
+      "chips_label": "INTEROP APIS",
+      "apis": [
+        ".pl()",
+        "PyCapsule",
+        "SET max_memory",
+        "temp_directory",
+        "spill-to-disk"
+      ]
+    },
+    "3": {
+      "week": 3,
+      "phase": "Modern SQL Masterclass",
+      "title": [
+        "SQL is Not Dead: 5 DuckDB Superpowers",
+        "That Make Data Munging Obsolete"
+      ],
+      "points": [
+        "Dynamic regex matching with COLUMNS('regex')",
+        "Direct window filtering with QUALIFY",
+        "Native PIVOT and UNPIVOT without CASE WHEN",
+        "STRUCT, LIST comprehensions & lambdas (x -> x)"
+      ],
+      "chips_label": "SYNTAX OPS",
+      "apis": [
+        "COLUMNS(*)",
+        "QUALIFY",
+        "PIVOT",
+        "STRUCT",
+        "list_transform"
+      ]
+    },
+    "4": {
+      "week": 4,
+      "phase": "The Single-Node Lakehouse",
+      "title": [
+        "The Single-Node Lakehouse:",
+        "Parquet & Delta Lake with DuckDB"
+      ],
+      "points": [
+        "Hive-style partitioning & directory pruning",
+        "Reading Delta Lake ACID logs without Spark",
+        "Time-travel queries directly in C++",
+        "Querying Microsoft Fabric OneLake over the wire"
+      ],
+      "chips_label": "LAKEHOUSE APIS",
+      "apis": [
+        "COPY PARTITION_BY",
+        "delta_scan",
+        "_delta_log",
+        "httpfs",
+        "OneLake"
+      ]
+    },
+    "5": {
+      "week": 5,
+      "phase": "Production Pipelines",
+      "title": [
+        "From Local Scripts to Production ELT:",
+        "dbt-duckdb and MotherDuck"
+      ],
+      "points": [
+        "Building Bronze/Silver/Gold layers locally",
+        "Running dbt tests and models with $0 compute",
+        "Profiling bottlenecks with EXPLAIN ANALYZE trees",
+        "Hybrid execution: Laptop data meets Cloud tables"
+      ],
+      "chips_label": "PIPELINE TOOLS",
+      "apis": [
+        "dbt-duckdb",
+        "MotherDuck",
+        "EXPLAIN ANALYZE",
+        "Star Schema"
+      ]
+    }
   }
 }

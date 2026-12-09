@@ -59,3 +59,21 @@ desktop.ini
 
 # --- Local backups (originals are in git history, commit b7d65e1) ---
 **/_backup_before_fixes/
+
+# --- Files the module notebooks create when run (all regenerable) ---
+# silver Parquet + local Delta tables  -> data/processed/silver/, data/processed/delta/  (covered by data/** above)
+# scratch databases (analytics.duckdb, lakehouse_sample.duckdb)                         (covered by *.duckdb above)
+# demo CSVs written by notebooks (rate_codes_demo.csv, sample_rates.csv)                (covered by *.csv above)
+# DuckDB spill-to-disk folders (module 05)
+.tmp/
+**/duckdb_spill/
+
+# --- Playground notebooks stay local (decided 2026-12-09) ---
+# Originals (no dev_ prefix) are run top to bottom, committed, and linked from posts.
+dev_*.ipynb
+!archive/**/dev_*.ipynb
+
+# --- Local planning docs (decided 2026-12-09): contain work context; kept out of the public repo ---
+MEMORY.md
+LEARNING-PLAN.md
+GEMINI.md
