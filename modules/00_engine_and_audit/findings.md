@@ -20,6 +20,7 @@ Copy the 📝 Findings table from `dev_00b_data_audit.ipynb` here after running 
 | New syntax that still feels unclear | | — |
 
 ## Part A (00a) notes
+- WAL lifecycle (2026-12-09): WAL exists while the connection is open → `False` after `con.close()` (close = checkpoint); `checkpoint_threshold` = 16.0 MiB
 - Rollback exercise: 
 - Questions that came up: autocommit vs `begin()` (answered 2026-12-08, see `reference/ddl-and-transactions.md`)
 

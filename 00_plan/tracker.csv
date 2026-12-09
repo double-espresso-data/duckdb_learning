@@ -1,5 +1,5 @@
 module,topic,dataset,learn_status,notebook,findings,post_status,publish_date,medium_url,notes
-00,Engine basics & data audit,yellow 2026-01/02,"A done (00a), B not started",modules/00_engine_and_audit/,,not started,,,"Part A: re-run 🔧 cells in dev_00a; Part B targets = Spark 00 numbers"
+00,Engine basics & data audit,yellow 2026-01/02,"syntax primer done; learning 00a + 00b",modules/00_engine_and_audit/,,not started,,,"Part A: re-run 🔧 cells in dev_00a; Part B targets = Spark 00 numbers"
 01,Core transforms,yellow 2026-01/02,"built 2026-12-08, not run",modules/01_core_transforms/,,not started,,,
 02,Aggregations & windows,yellow 2026-01/02,not started,modules/02_aggregations_windows/,,not started,,,
 03,Joins & set operations,yellow 2026 + zones + yellow 2024-01,not started,modules/03_joins_and_sets/,,not started,,,"download Taxi Zone Lookup CSV first"
@@ -8,5 +8,6 @@ module,topic,dataset,learn_status,notebook,findings,post_status,publish_date,med
 06,Scale & engines (local + Fabric),yellow + HVFHV,not started,modules/06_scale_and_engines/,,not started,,,""
 07,Capstone: Fabric Python-kernel pipeline,yellow monthly,not started,modules/07_capstone_pipeline/,,not started,,,""
 intro-post,Part 0: series intro,yellow 2024-01 (week 1 numbers),n/a,modules/00_engine_and_audit/post_00_intro.md,,"draft 2026-12-09, TODOs open",,,"author reviews and publishes"
-sql-post,If you know SQL you already know most of DuckDB (standalone),yellow 2024-01 + 2026 audit,n/a,modules/00_engine_and_audit/post_00_sql_is_all_you_need.md,,"draft 2026-12-09, audit numbers TODO (run 00b)",,,"replaces week1 post_draft.md; author reviews and publishes"
+sql-post,If you know SQL you already know most of DuckDB (standalone),yellow 2024-01 + 2026 audit,n/a,modules/00_engine_and_audit/post_00_sql_is_all_you_need.md,,"standalone draft 2026-12-09; TODO: audit numbers, CPU/RAM, run+commit originals",,,"replaces week1 post_draft.md; author reviews and publishes"
 week1-blog,Week 1 post (pre-plan draft, superseded by sql-post),yellow 2024-01,n/a,,,"draft, numbers corrected, TODOs open",,,"publish only after module 00 review"
+engines-post,"One audit, three engines: DuckDB, Polars, Spark (standalone)",yellow 2026-01/02,n/a,modules/00_engine_and_audit/00b_data_audit.ipynb,,idea,,,"draft after module 00 review"

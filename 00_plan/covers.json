@@ -19,6 +19,27 @@
       "delta-rs handoff"
     ]
   },
+  "post_00_sql": {
+    "header": "DOUBLE ESPRESSO · DUCKDB",
+    "phase": "First try · notebooks on GitHub",
+    "title": [
+      "If you know SQL, you",
+      "already know most of DuckDB"
+    ],
+    "points": [
+      "Files are tables: no load step",
+      "Six extras remove most boilerplate",
+      "A full data audit in five queries",
+      "Measured on 3M real taxi trips"
+    ],
+    "chips_label": "THE EXTRAS",
+    "apis": [
+      "GROUP BY ALL",
+      "COLUMNS()",
+      "QUALIFY",
+      "SUMMARIZE"
+    ]
+  },
   "_legacy_weeks": {
     "1": {
       "week": 1,

@@ -1,13 +1,13 @@
-<!-- DRAFT for author review — 2026-12-09. Standalone post (not the series intro).
+<!-- DRAFT for author review — 2026-12-09. Standalone post: the author's "00", a first try at learning DuckDB.
      Outputs marked "measured" come from the author's week 1 runs on yellow taxi 2024-01 (2,964,624 rows; DuckDB 2.0.0, pandas 3.1.1).
-     Lines marked TODO need numbers from running modules/00_engine_and_audit/dev_00b_data_audit.ipynb (yellow taxi 2026-01 + 2026-02).
+     Section 7 numbers come from 00b_data_audit (yellow taxi 2026-01 + 2026-02, run 2026-12-09); 00b itself is not linked (it is a Polars/Spark cross-check notebook).
      Code links point at the repo layout after the 2026-12-08 restructure: commit + push before publishing. -->
 
 # If you know SQL, you already know most of DuckDB
 
-![Cover](../../assets/intro/cover.png) <!-- TODO: own cover via make_cover.py if wanted -->
+![If you know SQL, you already know most of DuckDB](../../assets/post_00_sql/cover.png)
 
-*DuckDB for the Single-Node Data Engineer*
+*By Double Espresso · a first try at learning DuckDB*
 
 ---
 
@@ -17,6 +17,8 @@ DuckDB is everywhere in data engineering feeds right now, so I tested it the way
 The surprise wasn't the speed. It was how little there was to learn. **If you can write `SELECT … FROM … WHERE … GROUP BY`, you can do real data engineering in DuckDB on day one.** What's new is a handful of small extras that remove boilerplate, plus a few Python details.
 
 This post is that handful, condensed: every technique with runnable code and the output I got. The complete notebooks are linked at the end.
+
+*All outputs below: DuckDB 2.0.0, pandas 3.1.1, Python 3.13 on a Windows laptop (Intel Core i5-1345U (10 cores, 12 threads), 16 GB RAM). Data: NYC TLC yellow taxi trip records.*
 
 ---
 
@@ -33,7 +35,7 @@ No server, no port, no login. Everything below runs inside that `con`.
 | You want to… | Write | Note |
 |---|---|---|
 | run a query and look at it | `con.sql("…").show()` | `con.sql` is **lazy**: it runs when you show or convert it |
-| get a DataFrame | `.df()` (pandas) · `.pl()` (Polars) · `.arrow()` | zero-copy where possible |
+| get a DataFrame | `.pl()` (Polars) · `.arrow()` · `.df()` (pandas) | Polars and Arrow share DuckDB's columnar format, so little or no copying; pandas gets a converted copy |
 | change things (`CREATE`, `INSERT`, `SET`) | `con.execute("…")` | runs immediately; read results with `.fetchall()` |
 
 ---
@@ -53,7 +55,12 @@ GROUP BY VendorID;
 
 No `CREATE TABLE`, no load step: the path in quotes **is** the table. It works for CSV and JSON too, and for many files at once: `FROM 'data/*.parquet'`, or `read_parquet('data/*.parquet', filename = true)` to get a column saying which file each row came from.
 
-You can even **join two different file types** directly. Here, trips (Parquet) against a small rate-code lookup (CSV):
+You can even **join two different file types** directly. Here, trips (Parquet) against a small rate-code lookup (CSV). First, the lookup file:
+```python
+with open("rate_codes.csv", "w") as f:
+    f.write("rate_code,description\n1,Standard\n2,JFK Airport\n3,Newark\n")
+```
+Then the join, no import step for either file:
 ```sql
 SELECT r.description AS rate_type, COUNT(*) AS trip_count, ROUND(AVG(t.total_amount), 2) AS avg_total
 FROM 'yellow_tripdata_2024_01.parquet' AS t
@@ -187,7 +194,7 @@ The `0` column surprised me: the data dictionary I had listed codes 1–6. Know 
 ---
 
 ## 7. A complete data audit in five queries
-This is the part that sold me: auditing a dataset **in place**, before it lands anywhere. I ran it on two months of 2026 taxi data (7.1M rows) in the notebook. Each query is plain SQL plus at most one extra from above.
+This is the part that sold me: auditing a dataset **in place**, before it lands anywhere. I ran it on two months of 2026 taxi data (7.1M rows). Each query is plain SQL plus at most one extra from above.
 
 ```sql
 -- give the files a name (a view stores the query, not the data)
@@ -221,7 +228,15 @@ SELECT * FROM trips_raw
 QUALIFY COUNT(*) OVER (PARTITION BY VendorID, tpep_pickup_datetime, tpep_dropoff_datetime,
                                     PULocationID, DOLocationID, total_amount) > 1;
 ```
-**What it found:** TODO: months present, top flag (% of rows), duplicate counts, from `dev_00b_data_audit` → findings.
+**What it found** *(measured, 7,124,755 rows)*:
+
+| Check | Result |
+|---|---|
+| Months present | 2025-12: 6 · 2026-01: 3,724,894 · 2026-02: 3,399,851 · 2026-03: 4 |
+| Rows with any quality flag | 2,347,810 (33.0%) |
+| Biggest flag | no passenger count: 2,139,046 (30.0%), an optional field, not a broken trip |
+| Exact duplicates (all columns) | 0 |
+| Same trip key twice | 2 groups, 4 rows |
 
 ---
 
@@ -265,7 +280,7 @@ Parquet stores each column separately, so DuckDB reads only the columns you ask 
 - **`con.sql` looks eager in Jupyter.** Displaying a relation at the end of a cell runs it. Assign it to a variable and nothing happens until `.show()` / `.df()` / `.pl()`, and every display runs it again.
 - **DuckDB 2.0: finish what you `execute()`.** Read the whole result (`.fetchall()`) before the next query on the same connection; a half-read `.fetchone()` raises `ResourceInUseException`.
 - **`::DOUBLE` converts; it doesn't filter.** `COLUMNS(*::DOUBLE)` tries to cast every column (including text) and fails. To pick columns by type, build the list from `DESCRIBE`.
-- **`1/0` is `inf`**, not an error: `/` is floating-point division.
+- **`1/0` is `inf`**, not an error: `/` is floating-point division. But `1 // 0` (integer division) and `1 % 0` **do** raise; wrap them in `TRY(...)` to get NULL instead.
 
 ---
 
@@ -282,13 +297,17 @@ Parquet stores each column separately, so DuckDB reads only the columns you ask 
 - Six extras (`EXCLUDE`/`REPLACE`, `GROUP BY ALL`, `COLUMNS`, `QUALIFY`, `PIVOT`, `SUMMARIZE`) remove most boilerplate.
 - A full data audit fits in five queries, run before the data lands anywhere.
 
-**Next:** turning raw trips into a clean "silver" file: safe casting, dates, reusable macros, and writing Parquet.
+---
+
+## This was my 00
+This post is my "00": a first try, to find out whether DuckDB was worth learning properly. Everything above came from a few notebooks and one dataset, and it was enough to convince me.
+
+Next, I'll build a proper series that goes deeper, one topic at a time: turning raw data into clean tables, window functions, joins, reading and writing files, memory and larger-than-RAM data, and how DuckDB compares with Polars and pandas as the data grows.
 
 ---
 
 **Code (complete notebooks):**
 - [Syntax step by step](https://github.com/double-espresso-data/duckdb_learning/blob/master/modules/00_engine_and_audit/00_syntax_step_by_step.ipynb): every construct above, next to its pandas and Polars equivalent
 - [Connections, persistence and transactions](https://github.com/double-espresso-data/duckdb_learning/blob/master/modules/00_engine_and_audit/00a_connections_and_transactions.ipynb)
-- [The data audit](https://github.com/double-espresso-data/duckdb_learning/blob/master/modules/00_engine_and_audit/00b_data_audit.ipynb): section 7, with Polars cross-checks
 
 <!-- Style rules: every factual claim traces to a cell output or EXPLAIN ANALYZE; versions stated; no forward references to part numbers. -->

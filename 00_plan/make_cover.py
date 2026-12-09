@@ -5,7 +5,9 @@ Usage:
     python 00_plan/make_cover.py 0 3      # several covers by key in covers.json
     python 00_plan/make_cover.py          # every cover in covers.json
 
-Cover keys in covers.json: "0" = series intro; "m00".."m07" = module posts.
+Cover keys in covers.json: "0" = series intro; "m00".."m07" = module posts;
+any other key (e.g. "post_00_sql") = standalone post -> assets/<key>/ (no progress strip).
+Optional per-cover overrides: "header", "block_label", "block_number", "show_progress".
 PNG: uses the first renderer found: playwright (Chromium), cairosvg, or ImageMagick
 (`magick`, or `convert` on Linux/macOS only, since Windows has an unrelated convert.exe).
 If none is installed, only the SVG is written.
@@ -51,7 +53,8 @@ def t(x, y, s, size, weight=400, fill=INK, anchor="start", family=None):
 
 def generate_cover_svg(key: str, c: dict) -> str:
     is_intro = key == "0"
-    module = None if is_intro else int(key.lstrip("m"))
+    is_module = key.startswith("m") and key[1:].isdigit()
+    module = int(key[1:]) if is_module else None
     o = [f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}' "
          f"font-family='{SANS}' role='img' "
          f"aria-label='{SERIES_NAME}: {escape(' '.join(c['title']))}'>",
@@ -59,13 +62,15 @@ def generate_cover_svg(key: str, c: dict) -> str:
          f"<rect width='{W}' height='10' fill='{ACCENT}'/>"]
 
     # header: series name (left), phase (right)
-    o.append(t(80, 92, SERIES_NAME, 20, 700, ACCENT))
+    o.append(t(80, 92, c.get("header", SERIES_NAME), 20, 700, ACCENT))
     o.append(t(W - 80, 92, c.get("phase", ""), 20, 500, MUTED, "end"))
 
     # number block
     o.append(f"<rect x='80' y='140' width='220' height='220' rx='20' fill='{ACCENT}'/>")
-    o.append(t(190, 200, "INTRO" if is_intro else "MODULE", 24, 700, "#ffffff", "middle"))
-    o.append(t(190, 322, "00" if is_intro else f"{module:02d}", 110, 800, "#ffffff", "middle"))
+    label = c.get("block_label", "INTRO" if is_intro else "MODULE" if is_module else "POST")
+    number = c.get("block_number", "00" if is_intro else f"{module:02d}" if is_module else "00")
+    o.append(t(190, 200, label, 24, 700, "#ffffff", "middle"))
+    o.append(t(190, 322, number, 110, 800, "#ffffff", "middle"))
 
     # title
     for i, line in enumerate(c["title"]):
@@ -88,16 +93,20 @@ def generate_cover_svg(key: str, c: dict) -> str:
         o.append(t(W - 80 - w / 2, y, a, 21, 600, ACCENT, "middle", family=MONO))
         y += 52
 
-    # footer: module progress strip
+    # footer: module progress strip (series covers only)
     fy = H - 92
-    gap = 8
-    cw = (W - 160 - (MODULES - 1) * gap) / MODULES
-    done = 0 if is_intro else module + 1
-    for i in range(MODULES):
-        x = 80 + i * (cw + gap)
-        o.append(f"<rect x='{x:.1f}' y='{fy}' width='{cw:.1f}' height='14' rx='3' "
-                 f"fill='{ACCENT if i < done else FILL}'/>")
-    o.append(t(80, fy + 48, f"{FOOTER_TAG} · {done} / {MODULES} modules", 18, 600, MUTED))
+    if c.get("show_progress", is_intro or is_module):
+        gap = 8
+        cw = (W - 160 - (MODULES - 1) * gap) / MODULES
+        done = 0 if is_intro else module + 1
+        for i in range(MODULES):
+            x = 80 + i * (cw + gap)
+            o.append(f"<rect x='{x:.1f}' y='{fy}' width='{cw:.1f}' height='14' rx='3' "
+                     f"fill='{ACCENT if i < done else FILL}'/>")
+        o.append(t(80, fy + 48, f"{FOOTER_TAG} · {done} / {MODULES} modules", 18, 600, MUTED))
+    else:
+        o.append(f"<rect x='80' y='{fy}' width='{W - 160}' height='4' rx='2' fill='{FILL}'/>")
+        o.append(t(80, fy + 48, FOOTER_TAG, 18, 600, MUTED))
     o.append(t(W - 80, fy + 48, REPO, 18, 500, MUTED, "end"))
     o.append("</svg>")
     return "".join(o)
@@ -138,7 +147,8 @@ def main():
     for key in keys:
         if key not in covers:
             print(f"skip {key}: not in covers.json"); continue
-        folder = "intro" if key == "0" else f"module_{int(key.lstrip('m')):02d}"
+        folder = ("intro" if key == "0" else
+                  f"module_{int(key[1:]):02d}" if key.startswith("m") and key[1:].isdigit() else key)
         out = root / "assets" / folder / "cover.svg"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(generate_cover_svg(key, covers[key]), encoding="utf-8")

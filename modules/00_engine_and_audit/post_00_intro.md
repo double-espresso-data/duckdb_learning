@@ -57,7 +57,7 @@ con.sql("""
 | Same aggregation: pandas `read_parquet` + `groupby` vs DuckDB on the file | 1.457 s vs **0.036 s** |
 | Bytes read: `SELECT *` vs two columns (`EXPLAIN ANALYZE`) | 50.0 MB vs **13.2 MB** |
 
-*DuckDB 2.0.0, pandas 3.1.1, Windows laptop. Single runs, so treat these as a first look, not a benchmark: the series repeats every comparison properly, with Polars included.* <!-- TODO: add laptop RAM/CPU -->
+*DuckDB 2.0.0, pandas 3.1.1, Windows laptop (Intel Core i5-1345U (10 cores, 12 threads), 16 GB RAM). Single runs, so treat these as a first look, not a benchmark: the series repeats every comparison properly, with Polars included.*
 
 The second row is the interesting one. DuckDB read about a quarter of the file because Parquet stores each column separately and the query only needed two. That idea, **don't read what you don't need**, comes back in almost every part of this series.
 

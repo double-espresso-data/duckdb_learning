@@ -6,11 +6,11 @@ Companion series by the same author: Delta Lake from the Log Up, 100 Days of Pol
 ## ▶ What to open next
 | Step | Open | Do |
 |---|---|---|
-| 1 | `modules/00_engine_and_audit/dev_00_syntax_step_by_step.ipynb` | review sections 1–8 (core), 15 (tables, views, transactions) |
-| 2 | `modules/00_engine_and_audit/dev_00a_connections_and_transactions.ipynb` | re-run the 🔧 cells |
-| 3 | `modules/00_engine_and_audit/dev_00b_data_audit.ipynb` | run it, then fill `findings.md` in the same folder |
-| 4 | `modules/01_core_transforms/dev_01_core_transforms.ipynb` | run it, fill `findings.md` (built early, may be adjusted after the 00 review) |
-| 5 | tell Claude | review 00 and 01 |
+| ✅ | `modules/00_engine_and_audit/dev_00_syntax_step_by_step.ipynb` | syntax primer done |
+| 1 | `modules/00_engine_and_audit/dev_00a_connections_and_transactions.ipynb` | learn: connections, persistence, transactions, DDL (section 3b) |
+| 2 | `modules/00_engine_and_audit/dev_00b_data_audit.ipynb` | learn: the data audit; fill `findings.md` |
+| 3 | `modules/00_engine_and_audit/post_00_sql_is_all_you_need.md` | final read, commit + push, publish |
+| 4 | `modules/01_core_transforms/dev_01_core_transforms.ipynb` | next module |
 
 _Keep this table current: it is the one place that says what's next._
 

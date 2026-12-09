@@ -87,3 +87,4 @@ Vendor with miles 25, 25, 10, 5:
 - `::TYPE` converts a value; it does not filter by type (`COLUMNS(*::DOUBLE)` casts every column).
 - Without `begin()`, every statement auto-commits (see `ddl-and-transactions.md`).
 - DuckDB 2.0: after `con.execute(...)`, read the **whole** result (`.fetchall()`) before the next query on that connection; a half-read result (`.fetchone()`) raises `ResourceInUseException`.
+- `1/0` is `inf` (float division), but `1 // 0` and `1 % 0` raise; `TRY(expr)` returns NULL instead.
